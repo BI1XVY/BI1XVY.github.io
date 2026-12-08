@@ -1,0 +1,258 @@
+/*
+ * style.css — Clover 简洁主题
+ *
+ * 设计约束：零 JavaScript、无外部字体/图标库、无外部图床。
+ * 暗色通过 prefers-color-scheme 自动跟随系统，不需要切换按钮。
+ * 代码块由 Zola 0.23 的 Giallo 高亮器在构建期着色（内联 light/dark 双主题），这里只管排版。
+ */
+
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfd;
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --line: #e4e6eb;
+  --accent: #187a6d;
+  --accent-soft: #e7f4f1;
+  --card: #ffffff;
+  --focus: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a;
+    --fg: #e6e8eb;
+    --muted: #9aa3ad;
+    --line: #2c3138;
+    --accent: #81d8cf;
+    --accent-soft: #1e3230;
+    --card: #1a1e22;
+    --focus: #81d8cf;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* 键盘用户可跳过导航 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 10px 16px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  z-index: 10;
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--fg);
+}
+.brand img { border-radius: 5px; }
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.94rem;
+}
+.nav-list a { color: var(--muted); }
+.nav-list a:hover { color: var(--accent); }
+
+main { padding-block: 48px 64px; min-height: 60vh; }
+
+.intro { margin-bottom: 48px; }
+.intro h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
+.tagline { margin: 0; color: var(--muted); font-size: 0.98rem; }
+
+.page-head { margin-bottom: 32px; }
+.page-head h1 { margin: 0 0 4px; font-size: 1.7rem; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+.post-list { margin: 0; }
+.post-list h2 { font-size: 1.15rem; margin: 0 0 20px; }
+.post-list ul, .term-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.post-item:first-child { padding-top: 0; }
+.post-link { font-size: 1.08rem; font-weight: 600; color: var(--fg); }
+.post-link:hover { color: var(--accent); }
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.post-desc { margin: 8px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+.tags { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.tags a {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.term-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.more { margin-top: 28px; font-size: 0.92rem; }
+
+/* 文章正文 */
+.post-head { margin-bottom: 36px; }
+.post-head h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.35; }
+.post-head .tags { margin-top: 12px; }
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  margin: 1.8em 0 0.6em;
+  line-height: 1.4;
+}
+.prose h2 { font-size: 1.4rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.prose h3 { font-size: 1.15rem; }
+.prose p { margin: 0 0 1.1em; }
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose blockquote {
+  margin: 1.2em 0;
+  padding: 4px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.prose img { max-width: 100%; height: auto; border-radius: 6px; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+
+/* Giallo 高亮器要求的行容器样式（官方文档指定） */
+.giallo-l {
+  display: inline-block;
+  min-height: 1lh;
+  width: 100%;
+}
+.giallo-ln {
+  display: inline-block;
+  user-select: none;
+  margin-right: 0.4em;
+  padding: 0.4em;
+  min-width: 3ch;
+  text-align: right;
+  opacity: 0.8;
+}
+
+.prose :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  font-size: 0.88em;
+  word-break: break-word;
+}
+.prose pre {
+  padding: 16px 18px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.94rem;
+}
+.prose th, .prose td {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  text-align: left;
+}
+.prose th { background: var(--accent-soft); }
+
+.post-nav {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.not-found { text-align: center; padding-block: 48px; }
+.not-found h1 { font-size: 3.5rem; margin: 0 0 8px; color: var(--accent); }
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 24px 40px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.site-footer p { margin: 0 0 4px; }
+
+@media (max-width: 480px) {
+  .header-inner { padding-block: 12px; }
+  .nav-list { gap: 14px; }
+  main { padding-block: 32px 48px; }
+  .intro h1 { font-size: 1.7rem; }
+  .post-head h1 { font-size: 1.55rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; }
+}

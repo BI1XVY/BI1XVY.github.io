@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>常用命令汇总 · Clover</title>
+  <meta name="description" content="">
+  <link rel="canonical" href="https://clover.ac.cn/posts/hexo-commands/">
+
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Clover">
+  <meta property="og:title" content="常用命令汇总">
+  <meta property="og:description" content="记录编程学习、AI 实践与建站笔记">
+  <meta property="og:image" content="https://clover.ac.cn/images/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://clover.ac.cn/images/og-cover.png">
+
+  <link rel="icon" type="image/png" href="/images/clover.png">
+  <link rel="alternate" type="application/atom+xml" title="Clover · Atom" href="/atom.xml">
+  <link rel="stylesheet" href="/css/style.css">
+  
+<meta property="article:published_time" content="2026-08-19">
+
+
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Clover 首页">
+        <img src="/images/clover.png" width="26" height="26" alt="" decoding="async">
+        <span>Clover</span>
+      </a>
+      <nav aria-label="主导航">
+        <ul class="nav-list">
+          <li><a href="/">首页</a></li>
+          <li><a href="/posts/">文章</a></li>
+          <li><a href="/tags/">标签</a></li>
+          <li><a href="/about/">关于</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    
+<article class="post">
+  <header class="post-head">
+    <h1>常用命令汇总</h1>
+    
+    <p class="post-meta">
+      <time datetime="2026-08-19">2026-08-19</time>
+      
+      <span>· 约 1 分钟</span>
+    </p>
+    
+    
+    <p class="tags" aria-label="标签">
+      <a href="https://clover.ac.cn/tags/git/">Git</a><a href="https://clover.ac.cn/tags/hexo/">Hexo</a>
+    </p>
+    
+  </header>
+
+  <div class="prose">
+    <h1 id="hexo-github-pages-bo-ke-chang-yong-ming-ling-hui-zong">Hexo + GitHub Pages 博客常用命令汇总</h1>
+<h2 id="yi-chu-shi-she-zhi">一、初始设置</h2>
+<h3 id="1-pei-zhi-git-yong-hu-xin-xi">1. 配置 Git 用户信息</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> config</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-global</span><span style="color: light-dark(#032F62, #9ECBFF);"> user.name</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">你的名字</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> config</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-global</span><span style="color: light-dark(#032F62, #9ECBFF);"> user.email</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">你的邮箱</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span></code></pre><h3 id="2-guan-lian-yuan-cheng-cang-ku">2. 关联远程仓库</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看当前远程仓库</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> remote</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">v</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 添加远程仓库</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> remote</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> https://github.com/用户名/仓库名.git</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 修改远程仓库地址</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> remote</span><span style="color: light-dark(#032F62, #9ECBFF);"> set-url</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> https://github.com/用户名/新仓库名.git</span></span></code></pre><h3 id="3-tian-jia-zi-mo-kuai-zhu-ti">3. 添加子模块（主题）</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 添加主题为子模块</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> submodule</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> https://github.com/jerryc127/hexo-theme-butterfly</span><span style="color: light-dark(#032F62, #9ECBFF);"> themes/butterfly</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 更新子模块到最新版</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">cd</span><span style="color: light-dark(#032F62, #9ECBFF);"> themes/butterfly</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> pull</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> master</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">cd</span><span style="color: light-dark(#032F62, #9ECBFF);"> ../..</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> themes/butterfly</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> commit</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">更新主题</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span></span></code></pre><h2 id="er-ri-chang-xie-wen-zhang">二、日常写文章</h2>
+<h3 id="1-chuang-jian-wen-zhang">1. 创建文章</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">hexo</span><span style="color: light-dark(#032F62, #9ECBFF);"> new</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">文章标题</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span></code></pre><h3 id="2-bian-ji-wen-zhang">2. 编辑文章</h3>
+<p>编辑 <code>source/_posts/文章标题.md</code></p>
+<h3 id="3-ti-jiao-bing-tui-song">3. 提交并推送</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看状态</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> status</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 添加所有修改的文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> .</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 或添加指定文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> source/_posts/文章标题.md</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 提交</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> commit</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">发布新文章：文章标题</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 推送到 GitHub</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span></code></pre><h2 id="san-xiu-gai-pei-zhi-yang-shi">三、修改配置/样式</h2>
+<h3 id="1-xiu-gai-pei-zhi-wen-jian">1. 修改配置文件</h3>
+<p>编辑 <code>_config.yml</code> 或 <code>_config.butterfly.yml</code></p>
+<h3 id="2-ti-jiao-tui-song">2. 提交推送</h3>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> .</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> commit</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">修改博客配置</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span></code></pre><h2 id="si-ke-long-dao-xin-dian-nao">四、克隆到新电脑</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 克隆源仓库（包含子模块）</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> clone</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-recursive</span><span style="color: light-dark(#032F62, #9ECBFF);"> https://github.com/用户名/clover-blog-source.git</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 进入目录</span></span>
+<span class="giallo-l"><span style="color: light-dark(#005CC5, #79B8FF);">cd</span><span style="color: light-dark(#032F62, #9ECBFF);"> clover-blog-source</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 安装依赖</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">npm</span><span style="color: light-dark(#032F62, #9ECBFF);"> install</span></span></code></pre><h2 id="wu-chang-yong-cha-xun-ming-ling">五、常用查询命令</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看当前状态</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> status</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看提交历史</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> log</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-oneline</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看远程仓库</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> remote</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">v</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看当前分支</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> branch</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看文件差异</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> diff</span></span></code></pre><h2 id="liu-jie-jue-wen-ti-ming-ling">六、解决问题命令</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 从索引中移除文件（不删除本地文件）</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> rm</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-cached</span><span style="color: light-dark(#032F62, #9ECBFF);"> 文件名</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 从索引中移除文件夹（不删除本地文件夹）</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> rm</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-cached</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">r</span><span style="color: light-dark(#032F62, #9ECBFF);"> 文件夹名</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 重置暂存区</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> reset</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 重命名分支为 main</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> branch</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">M</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 强制推送（谨慎使用）</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">f</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span></code></pre><h2 id="qi-wan-zheng-fa-bu-liu-cheng">七、完整发布流程</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 本地生成静态文件</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">hexo</span><span style="color: light-dark(#032F62, #9ECBFF);"> clean</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">hexo</span><span style="color: light-dark(#032F62, #9ECBFF);"> generate</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 推送源文件触发自动部署</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> .</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> commit</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">更新博客</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 等 1-3 分钟后，博客自动更新</span></span></code></pre><h2 id="ba-chang-yong-zu-he-ming-ling">八、常用组合命令</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 快速发布文章</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> add</span><span style="color: light-dark(#032F62, #9ECBFF);"> .</span><span> &amp;&amp;</span><span style="color: light-dark(#6F42C1, #B392F0);"> git</span><span style="color: light-dark(#032F62, #9ECBFF);"> commit</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">m</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">更新</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span><span> &amp;&amp;</span><span style="color: light-dark(#6F42C1, #B392F0);"> git</span><span style="color: light-dark(#032F62, #9ECBFF);"> push</span><span style="color: light-dark(#032F62, #9ECBFF);"> origin</span><span style="color: light-dark(#032F62, #9ECBFF);"> main</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 查看状态和日志</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> status</span><span> &amp;&amp;</span><span style="color: light-dark(#6F42C1, #B392F0);"> git</span><span style="color: light-dark(#032F62, #9ECBFF);"> log</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-oneline</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: light-dark(#6A737D, #6A737D);">#</span><span style="color: light-dark(#6A737D, #6A737D);"> 克隆并安装依赖</span></span>
+<span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">git</span><span style="color: light-dark(#032F62, #9ECBFF);"> clone</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">-recursive</span><span style="color: light-dark(#032F62, #9ECBFF);"> 仓库地址</span><span> &amp;&amp;</span><span style="color: light-dark(#005CC5, #79B8FF);"> cd</span><span style="color: light-dark(#032F62, #9ECBFF);"> 仓库名</span><span> &amp;&amp;</span><span style="color: light-dark(#6F42C1, #B392F0);"> npm</span><span style="color: light-dark(#032F62, #9ECBFF);"> install</span></span></code></pre>
+<hr />
+<p>保存好这些命令，以后随时查阅。建议把常用命令做成别名或脚本，会更方便。</p>
+<p>本文档由DeepSeek生成。</p>
+
+  </div>
+</article>
+
+
+
+<nav class="post-nav" aria-label="文章导航">
+  <a href="/posts/">← 返回文章列表</a>
+</nav>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Clover ·
+        <a href="https://github.com/BI1XVY">GitHub</a> ·
+        <a href="/atom.xml">RSS</a>
+      </p>
+      <p class="muted">本站用 Zola 生成，纯静态，无追踪脚本。</p>
+    </div>
+  </footer>
+</body>
+</html>

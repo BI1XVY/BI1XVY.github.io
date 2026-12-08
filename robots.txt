@@ -1,10 +1,4 @@
-# robots.txt — https://clover.ac.cn
-# 允许所有爬虫抓取全站。
-# 注意：这里手写一份即可，不要再装 hexo-generator-robots 插件，
-# 两者会输出同一个 public/robots.txt 互相覆盖。
-
 User-agent: *
+Disallow:
 Allow: /
-
-# 站点地图（由 hexo-generator-sitemap 生成）
 Sitemap: https://clover.ac.cn/sitemap.xml

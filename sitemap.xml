@@ -1,87 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <url>
-    <loc>https://clover.ac.cn/about/index.html</loc>
-    
-    <lastmod>2026-10-13</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/posts/d949efba.html</loc>
-    
-    <lastmod>2026-09-18</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/games/index.html</loc>
-    
-    <lastmod>2026-09-10</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/movies/index.html</loc>
-    
-    <lastmod>2026-09-10</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/categories/index.html</loc>
-    
-    <lastmod>2026-08-20</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/diary.html</loc>
-    
-    <lastmod>2026-08-20</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/posts/ead2fbf8.html</loc>
-    
-    <lastmod>2026-08-19</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://clover.ac.cn/posts/4a17b156.html</loc>
-    
-    <lastmod>2026-08-18</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-
-  <url>
-    <loc>https://clover.ac.cn/</loc>
-    <lastmod>2026-11-06</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  
-
-  
+    <url>
+        <loc>https://clover.ac.cn/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/about/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/categories/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/categories/bo-ke/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/categories/ri-ji/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/categories/sheng-huo/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/categories/sui-bi/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/game-notes/</loc>
+        <lastmod>2026-08-20T21:43:15+08:00</lastmod>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/hello-world/</loc>
+        <lastmod>2026-08-18T12:00:00+08:00</lastmod>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/hexo-commands/</loc>
+        <lastmod>2026-08-19T11:00:00+08:00</lastmod>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/vibecoding-clover/</loc>
+        <lastmod>2026-09-18T16:04:12+08:00</lastmod>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/git/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/hexo/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/ri-ji/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/sui-bi/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/vibecoding/</loc>
+    </url>
 </urlset>

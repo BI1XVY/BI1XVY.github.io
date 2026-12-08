@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一个小白，用 Vibecoding 给 Hexo 写了个本地管理端 · Clover</title>
+  <meta name="description" content="">
+  <link rel="canonical" href="https://clover.ac.cn/posts/vibecoding-clover/">
+
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Clover">
+  <meta property="og:title" content="一个小白，用 Vibecoding 给 Hexo 写了个本地管理端">
+  <meta property="og:description" content="记录编程学习、AI 实践与建站笔记">
+  <meta property="og:image" content="https://clover.ac.cn/images/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://clover.ac.cn/images/og-cover.png">
+
+  <link rel="icon" type="image/png" href="/images/clover.png">
+  <link rel="alternate" type="application/atom+xml" title="Clover · Atom" href="/atom.xml">
+  <link rel="stylesheet" href="/css/style.css">
+  
+<meta property="article:published_time" content="2026-08-26">
+<meta property="article:modified_time" content="2026-09-18">
+
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Clover 首页">
+        <img src="/images/clover.png" width="26" height="26" alt="" decoding="async">
+        <span>Clover</span>
+      </a>
+      <nav aria-label="主导航">
+        <ul class="nav-list">
+          <li><a href="/">首页</a></li>
+          <li><a href="/posts/">文章</a></li>
+          <li><a href="/tags/">标签</a></li>
+          <li><a href="/about/">关于</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    
+<article class="post">
+  <header class="post-head">
+    <h1>一个小白，用 Vibecoding 给 Hexo 写了个本地管理端</h1>
+    
+    <p class="post-meta">
+      <time datetime="2026-08-26">2026-08-26</time>
+      <span>· 更新于 <time datetime="2026-09-18">2026-09-18</time></span>
+      <span>· 约 4 分钟</span>
+    </p>
+    
+    
+    <p class="tags" aria-label="标签">
+      <a href="https://clover.ac.cn/tags/hexo/">Hexo</a><a href="https://clover.ac.cn/tags/vibecoding/">Vibecoding</a><a href="https://clover.ac.cn/tags/sui-bi/">随笔</a><a href="https://clover.ac.cn/tags/ri-ji/">日记</a>
+    </p>
+    
+  </header>
+
+  <div class="prose">
+    <h2 id="xie-zai-qian-mian">写在前面</h2>
+<p>我不是专业后端工程师。平时用 Hexo 写博客，编辑文章总要在编辑器、终端、<code>git push</code> 之间来回切，感觉有点累。</p>
+<p>于是我试了一条现在很流行的路：<strong>Vibecoding</strong>——用自然语言跟 AI 描述需求，让它帮我把软件一点点搭出来。最后做出了叫 <strong>Clover</strong> 的东西：一个给 Hexo 用的本地管理端，可以在窗口里写文章、定稿、一键推到 GitHub。</p>
+<p>这篇文章不讲实现细节，只想把「为什么这么做、整体怎么跑」说清楚。</p>
+<h2 id="wo-dao-di-xiang-jie-jue-shen-me-wen-ti">我到底想解决什么问题</h2>
+<p>Hexo 本身很轻：文章就是 Markdown，配好主题和 Actions 就能发布。痛点主要在「管理」：</p>
+<ul>
+<li>新建 / 改稿要自己找文件</li>
+<li>草稿和已发布文章容易混</li>
+<li>发到线上还要自己 commit、push</li>
+<li>想要像「后台」那样点几下，又不想给博客挂一个重型插件</li>
+</ul>
+<p>市面上有类似 <a rel="external" href="https://github.com/jaredly/hexo-admin">hexo-admin</a> 的方案，我更希望做成：</p>
+<ol>
+<li><strong>独立客户端</strong>，不是塞进 Hexo 的插件</li>
+<li><strong>尽量不依赖</strong>本机再装一套 <code>hexo</code> / 复杂脚本</li>
+<li>能在 Windows 上<strong>双击打开</strong>用</li>
+</ol>
+<h2 id="ji-shu-fang-an-yong-da-bai-hua">技术方案（用大白话）</h2>
+<h3 id="yi-ju-hua-gai-gua">一句话概括</h3>
+<blockquote>
+<p>Clover 不管「网站长什么样」，只负责管「博客仓库里的 Markdown 和 Git」。
+真正生成网页、部署上线，还是交给原来的 Hexo + GitHub Actions。</p>
+</blockquote>
+<p>可以想成：Hexo 是「印刷厂」，Clover 是「编辑部的写稿台」。</p>
+<h3 id="san-ceng-fen-gong">三层分工</h3>
+<table><thead><tr><th>层</th><th>干什么</th></tr></thead><tbody>
+<tr><td><strong>界面</strong></td><td>列表、编辑器、按钮（网页 UI；也可包进桌面窗口）</td></tr>
+<tr><td><strong>核心逻辑</strong></td><td>读配置、建草稿、改文章、定稿、推 Git</td></tr>
+<tr><td><strong>博客仓库</strong></td><td>你的 Hexo 目录：<code>_posts</code>、图片、Git 远程</td></tr>
+</tbody></table>
+<p>核心逻辑用 <strong>Rust</strong> 写成一个库；外面挂三种入口，能力差不多：</p>
+<ul>
+<li><strong>命令行（CLI）</strong>：适合偶尔敲命令</li>
+<li><strong>浏览器后台</strong>：本机开一个小服务，浏览器里用</li>
+<li><strong>桌面端（Tauri）</strong>：原生窗口，适合日常写稿；Windows 可打成安装包</li>
+</ul>
+<p>这样做的好处是：<strong>UI 怎么换，业务规则只维护一份。</strong></p>
+<h3 id="wei-shen-me-bu-shi-hexo-cha-jian">为什么不是 Hexo 插件</h3>
+<p>插件要跟着博客仓库走，还容易和 Node / Hexo 版本绑死。
+Clover 是<strong>站在仓库外面</strong>的工具：你选中博客根目录（有 <code>_config.yml</code> 的那个），它就去读写里面的文件。</p>
+<p>换电脑、换博客路径，只要目录选对，管的就是那一份仓库。</p>
+<h3 id="cao-gao-ding-gao-fa-bu-san-ge-ci-bie-hun">草稿 → 定稿 → 发布（三个词别混）</h3>
+<p>这是我自己踩坑最多、也最想写清楚的一点：</p>
+<ol>
+<li>
+<p><strong>保存</strong>
+只改本地那篇 Markdown，不上 GitHub，也不等于博客已更新。</p>
+</li>
+<li>
+<p><strong>定稿到博客</strong>
+把「本地草稿」挪进博客的 <code>source/_posts/...</code>。
+这时文章进了博客仓库工作区，但<strong>还没 push</strong>。</p>
+</li>
+<li>
+<p><strong>一键发布</strong>
+对当前打开的博客目录做 Git 提交，并推到它的 <code>origin</code>。
+之后靠 GitHub Actions 跑 <code>hexo generate</code> 等，线上才会变。</p>
+</li>
+</ol>
+<p>草稿刻意<strong>不放进博客仓库</strong>，而放在软件安装目录旁的 <code>local-drafts</code>，免得半成品跟着 Git 满天飞；想发的时候再定稿。</p>
+<p>日记加密也不在客户端存密码，而是约定好标签（比如「日记」），交给博客里已有的加密插件配置去处理。</p>
+<h3 id="fa-bu-tui-dao-na-li">发布推到哪里</h3>
+<p>很简单：<strong>推到你打开的那个博客目录所配置的远程仓库。</strong></p>
+<ul>
+<li>选自己的博客 → 推自己的</li>
+<li>选别人的博客路径 → 推别人的 <code>origin</code>（当然要有权限）</li>
+</ul>
+<p>跟「Clover 装在哪台电脑」无关，只跟「当前绑定了哪个仓库」有关。</p>
+<h2 id="vibecoding-dui-wo-yi-wei-zhao-shen-me">Vibecoding 对我意味着什么</h2>
+<p>整条链路里，我大致是这样协作的：</p>
+<ol>
+<li>先说清产品流程：草稿 / 定稿 / 发布不要混</li>
+<li>让 AI 按模块长出来：读写文章、Git、界面、桌面打包</li>
+<li>真机试用，把「拒绝访问」「下拉框不好用」「装到别的电脑路径错了」这类问题反馈回去再改</li>
+<li>把约定写进文档，避免下次自己也忘了</li>
+</ol>
+<p>作为小白，我学到的不是某句 API，而是：</p>
+<ul>
+<li><strong>先想清楚状态机</strong>（草稿、已入库、已推送）再写功能</li>
+<li><strong>一份核心逻辑 + 多种壳</strong>，比复制三套代码稳</li>
+<li><strong>打包分发</strong>和开发机路径不是一回事，权限问题要尽早验证</li>
+</ul>
+<p>Vibecoding 不会替你「想明白要什么」，但很适合在方向清楚后，把力气花在打磨体验上。</p>
+<h2 id="xian-zai-neng-zuo-shen-me-gong-neng-su-lan">现在能做什么（功能速览）</h2>
+<ul>
+<li>文章列表：搜索、按标签 / 分类 / 本地或已发布筛选</li>
+<li>新建 / 编辑 Markdown（带编辑器、可粘贴图片）</li>
+<li>本地草稿 → 定稿到 <code>_posts</code> 子目录</li>
+<li>一键查看变更并推送到 GitHub</li>
+<li>CLI / 网页后台 / Windows 桌面端</li>
+</ul>
+<p>站点主题、评论、CDN 那些，仍然是 Hexo 博客自己的事；Clover 只管「写」和「推」。</p>
+<h2 id="xie-zai-zui-hou">写在最后</h2>
+<p>如果也在用 Hexo，又懒得每次打开一堆工具：可以想想自己的工作流里，哪几步最烦，能不能收成「本地一个小客户端」。</p>
+<p>我这条路是：<strong>不改造 Hexo，只做编辑部；印刷和上架继续交给原来的流水线。</strong></p>
+<p>对小白来说，这已经够当成一次完整的产品练习了——从想法、方案、联调，到装到另一台电脑还能用。</p>
+<p>上面👆的内容为Cursor AI自动生成，这篇文档是在第二台电脑上测试的，我更想使用这个文章作为例子做一个测试，看看这个客户端能不能正常的使用。目前这个客户端功能还是很简单，不过随着以后项目慢慢跑通，会陆陆续续的添加新的功能的。</p>
+<p>（完）</p>
+
+  </div>
+</article>
+
+
+
+<nav class="post-nav" aria-label="文章导航">
+  <a href="/posts/">← 返回文章列表</a>
+</nav>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Clover ·
+        <a href="https://github.com/BI1XVY">GitHub</a> ·
+        <a href="/atom.xml">RSS</a>
+      </p>
+      <p class="muted">本站用 Zola 生成，纯静态，无追踪脚本。</p>
+    </div>
+  </footer>
+</body>
+</html>
