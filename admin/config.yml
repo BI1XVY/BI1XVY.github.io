@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Clover · Sveltia CMS
+# 后台：https://clover.ac.cn/admin/ （本地 zola serve 后为 http://127.0.0.1:1111/admin/）
+# 登录：个人站可先用「Sign In with Token」；仓库写权限账号才能保存。
+# 远程若仍指向旧 owner，以 GitHub 上实际仓库为准改 repo。
+
+backend:
+  name: github
+  repo: BI1XVY/clover-blog-source
+  branch: main
+
+# 站点专属上传目录（与主题 themes/Clover-theme/static/images 分开）
+media_folder: static/images
+public_folder: /images
+
+locale: zh-CN
+
+collections:
+  # ── 博客文章（YAML front matter，与现有 content/posts/*.md 一致）────────
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: content/posts
+    extension: md
+    format: yaml-frontmatter
+    create: true
+    slug: "{{slug}}"
+    # content/posts/_index.md 为 TOML section 配置；yaml-frontmatter 解析不到会跳过，勿当文章改
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - { name: date, label: 日期, widget: datetime }
+      - { name: updated, label: 更新于, widget: datetime, required: false }
+      - { name: description, label: 摘要, widget: string, required: false }
+      - { name: draft, label: 草稿, widget: boolean, default: true }
+      - name: taxonomies
+        label: 分类与标签
+        widget: object
+        required: false
+        fields:
+          - { name: tags, label: 标签, widget: list, required: false }
+          - { name: categories, label: 分类, widget: list, required: false }
+      - { name: body, label: 正文, widget: markdown }
+
+  # ── 单页 ───────────────────────────────────────────────────────────────
+  - name: pages
+    label: 页面
+    files:
+      - name: about
+        label: 关于
+        file: content/about.md
+        format: yaml-frontmatter
+        fields:
+          - { name: title, label: 标题, widget: string }
+          - { name: body, label: 正文, widget: markdown }
+
+      # games / movies 页本身是 TOML front matter + media-list 模板
+      - name: games
+        label: 游戏页
+        file: content/games.md
+        format: toml-frontmatter
+        fields:
+          - { name: title, label: 标题, widget: string }
+          - { name: description, label: 描述, widget: string, required: false }
+          - { name: template, label: 模板, widget: hidden, default: media-list.html }
+          - name: extra
+            label: 额外
+            widget: object
+            fields:
+              - { name: media_data, label: 数据文件, widget: string, default: data/games.toml }
+              - { name: media_unit, label: 单位, widget: string, default: 款 }
+          - { name: body, label: 正文, widget: markdown, required: false }
+
+      - name: movies
+        label: 影视页
+        file: content/movies.md
+        format: toml-frontmatter
+        fields:
+          - { name: title, label: 标题, widget: string }
+          - { name: description, label: 描述, widget: string, required: false }
+          - { name: template, label: 模板, widget: hidden, default: media-list.html }
+          - name: extra
+            label: 额外
+            widget: object
+            fields:
+              - { name: media_data, label: 数据文件, widget: string, default: data/movies.toml }
+              - { name: media_unit, label: 单位, widget: string, default: 部 }
+          - { name: body, label: 正文, widget: markdown, required: false }
+
+  # ── 清单数据（TOML，对应 /games/ /movies/ 卡片）────────────────────────
+  - name: media_data
+    label: 游戏与影视清单
+    files:
+      - name: games_data
+        label: 游戏清单
+        file: data/games.toml
+        format: toml
+        fields:
+          - name: items
+            label: 条目
+            widget: list
+            summary: "{{fields.title}} · {{fields.status}}"
+            fields:
+              - { name: title, label: 标题, widget: string }
+              - { name: status, label: 状态, widget: string }
+              - { name: score, label: 评分, widget: number, value_type: int, required: false }
+              - { name: year, label: 年份, widget: number, value_type: int, required: false }
+              - { name: finished, label: 通关/看完, widget: string, required: false }
+              - { name: tags, label: 标签, widget: list, required: false }
+              - { name: note, label: 备注, widget: text, required: false }
+              - { name: cover, label: 封面路径, widget: string, required: false, hint: "例如 /images/games/xxx.jpg" }
+
+      - name: movies_data
+        label: 影视清单
+        file: data/movies.toml
+        format: toml
+        fields:
+          - name: items
+            label: 条目
+            widget: list
+            summary: "{{fields.title}} · {{fields.status}}"
+            fields:
+              - { name: title, label: 标题, widget: string }
+              - { name: status, label: 状态, widget: string }
+              - { name: score, label: 评分, widget: number, value_type: int, required: false }
+              - { name: year, label: 年份, widget: number, value_type: int, required: false }
+              - { name: finished, label: 看完, widget: string, required: false }
+              - { name: tags, label: 标签, widget: list, required: false }
+              - { name: note, label: 备注, widget: text, required: false }
+              - { name: cover, label: 封面路径, widget: string, required: false, hint: "例如 /images/movies/xxx.jpg" }
