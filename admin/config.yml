@@ -20,6 +20,13 @@ logo:
 media_folder: static/images
 public_folder: /images
 
+# 文件名强制 ASCII：中文标题会变成字母/数字/连字符，避免中文路径
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+  trim: true
+
 locale: zh-CN
 
 collections:
@@ -31,13 +38,19 @@ collections:
     extension: md
     format: yaml-frontmatter
     create: true
-    # 带日期的文件名更稳；新建后也可在 CMS 里改 slug 成英文
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    # 日期 + slug；侧栏「Slug」可改成全英文，例如 2026-12-14-my-post
+    slug:
+      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      hint: "文件名建议全英文。点铅笔可改，例如 2026-12-14-gpt-astra-health"
     # content/posts/_index.md 为 TOML section 配置；yaml-frontmatter 解析不到会跳过，勿当文章改
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime }
-      # 勿留空的 updated：CMS 会写出 updated: ''，Zola 解析会失败
+      - name: updated
+        label: 更新于
+        widget: datetime
+        required: false
+        hint: "没有更新就留空、不要填成空白日期；空字符串会导致 Zola 构建失败"
       - { name: description, label: 摘要, widget: string, required: false }
       - { name: draft, label: 草稿, widget: boolean, default: true }
       - name: taxonomies
