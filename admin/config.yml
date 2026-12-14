@@ -31,21 +31,23 @@ collections:
     extension: md
     format: yaml-frontmatter
     create: true
-    slug: "{{slug}}"
+    # 带日期的文件名更稳；新建后也可在 CMS 里改 slug 成英文
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     # content/posts/_index.md 为 TOML section 配置；yaml-frontmatter 解析不到会跳过，勿当文章改
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime }
-      - { name: updated, label: 更新于, widget: datetime, required: false }
+      # 勿留空的 updated：CMS 会写出 updated: ''，Zola 解析会失败
       - { name: description, label: 摘要, widget: string, required: false }
       - { name: draft, label: 草稿, widget: boolean, default: true }
       - name: taxonomies
         label: 分类与标签
         widget: object
         required: false
+        collapsed: true
         fields:
-          - { name: tags, label: 标签, widget: list, required: false }
-          - { name: categories, label: 分类, widget: list, required: false }
+          - { name: tags, label: 标签, widget: list, required: false, allow_add: true }
+          - { name: categories, label: 分类, widget: list, required: false, allow_add: true }
       - { name: body, label: 正文, widget: markdown }
 
   # ── 单页 ───────────────────────────────────────────────────────────────
