@@ -1,0 +1,58 @@
+/*
+ * Clover 后台外观：对齐博客字体与 austere 色板。
+ * Sveltia 布局本身不变；用 CSS 变量覆盖可定制部分。
+ */
+
+:root {
+  --clover-bg: #faf7f2;
+  --clover-fg: #1a1a1a;
+  --clover-muted: #3a3a3a;
+  --clover-line: #e0d9ce;
+  --clover-accent: #9e4440;
+  --clover-accent-soft: #f0ebe3;
+  --clover-card: #fffdf9;
+  --clover-focus: #7a3533;
+
+  --font-family--default: "MiSans", system-ui, -apple-system, "Segoe UI",
+    "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-family--mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --clover-bg: #141413;
+    --clover-fg: #e8e8e8;
+    --clover-muted: #a0a0a0;
+    --clover-line: #2a2a29;
+    --clover-accent: #e07a5f;
+    --clover-accent-soft: #1e1e1d;
+    --clover-card: #1a1a19;
+    --clover-focus: #f4a594;
+  }
+}
+
+html,
+body {
+  font-family: var(--font-family--default);
+  background: var(--clover-bg);
+  color: var(--clover-fg);
+}
+
+/* 尽量把博客强调色渗进 Sveltia 常用强调变量（没有也不影响） */
+:root {
+  --primary-accent-color: var(--clover-accent);
+  --secondary-accent-color: var(--clover-accent);
+  --tertiary-background-color: var(--clover-card);
+}
+
+a {
+  color: var(--clover-accent);
+}
+
+/* 标题字段稍大一点，贴近博客文章标题气质 */
+[data-key-path="title"] input {
+  font-family: var(--font-family--default);
+  font-weight: 600;
+  font-size: 1.25rem;
+}

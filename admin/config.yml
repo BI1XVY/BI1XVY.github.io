@@ -10,6 +10,12 @@ backend:
   repo: BI1XVY/clover-blog-source
   branch: main
 
+site_url: https://clover.ac.cn
+app_title: Clover 后台
+logo:
+  src: /images/clover.png
+  show_in_header: true
+
 # 站点专属上传目录（与主题 themes/Clover-theme/static/images 分开）
 media_folder: static/images
 public_folder: /images
