@@ -30,19 +30,19 @@ slug:
 locale: zh-CN
 
 collections:
-  # ── 博客文章（YAML front matter，与现有 content/posts/*.md 一致）────────
+  # ── 博客文章（TOML front matter，+++）────────
   - name: posts
     label: 文章
     label_singular: 文章
     folder: content/posts
     extension: md
-    format: yaml-frontmatter
+    format: toml-frontmatter
     create: true
     # 日期 + slug；侧栏「Slug」可改成全英文，例如 2026-12-14-my-post
     slug:
       template: "{{year}}-{{month}}-{{day}}-{{slug}}"
       hint: "文件名建议全英文。点铅笔可改，例如 2026-12-14-gpt-astra-health"
-    # content/posts/_index.md 为 TOML section 配置；yaml-frontmatter 解析不到会跳过，勿当文章改
+    # content/posts/_index.md 是栏目配置。它也是 +++，后台可能把它列出来；不要在这里保存它。
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime }
@@ -70,7 +70,7 @@ collections:
       - name: about
         label: 关于
         file: content/about.md
-        format: yaml-frontmatter
+        format: toml-frontmatter
         fields:
           - { name: title, label: 标题, widget: string }
           - { name: body, label: 正文, widget: markdown }
