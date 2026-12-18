@@ -136,9 +136,6 @@
 <li>在 <code>.github/workflows/deploy.yml</code> 的「部署到 GitHub Pages」之后加一步：调用 Cloudflare <code>purge_cache</code>，要求返回 <code>"success":true</code></li>
 </ol>
 <p>验收：看最新一次 Actions，最后一步 <strong>Purge Cloudflare cache</strong> 为绿色，日志里有 <code>"success":true</code>。</p>
-<blockquote>
-<p>历史 Secret 名 <code>HEXO_DEPLOY_PAT</code> 可以暂时留着，别删；那是部署产物仓用的令牌，跟清缓存无关。</p>
-</blockquote>
 <hr />
 <h2 id="jie-duan-2-huan-cun-shou-zhai-an-quan-xiang-ying-tou">阶段 2：缓存收窄 + 安全响应头</h2>
 <h3 id="a-xian-kan-gui-ze-gai-shu">A. 先看「规则 → 概述」</h3>
@@ -157,7 +154,7 @@
 <tr><td>匹配</td><td><strong>自定义筛选表达式</strong>（不要选「所有传入请求」）</td></tr>
 <tr><td>字段 / 运算符 / 值</td><td><code>URI 路径</code> · <code>开头为</code> · <code>/images/</code></td></tr>
 <tr><td>浏览器 TTL 等</td><td>跟随源站 / 默认即可，不要手填「一天」之类超长边缘 TTL</td></tr>
-<tr><td>最后</td><td>点 <strong>部署</strong>（不是「另存为草稿」）</td></tr>
+<tr><td>最后</td><td>点 <strong>部署</strong></td></tr>
 </tbody></table>
 <p>表达式核对：</p>
 <pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>(starts_with(http.request.uri.path, &quot;/images/&quot;))</span></span></code></pre>

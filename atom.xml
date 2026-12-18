@@ -57,9 +57,6 @@
 &lt;li&gt;在 &lt;code&gt;.github/workflows/deploy.yml&lt;/code&gt; 的「部署到 GitHub Pages」之后加一步：调用 Cloudflare &lt;code&gt;purge_cache&lt;/code&gt;，要求返回 &lt;code&gt;&quot;success&quot;:true&lt;/code&gt;&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;验收：看最新一次 Actions，最后一步 &lt;strong&gt;Purge Cloudflare cache&lt;/strong&gt; 为绿色，日志里有 &lt;code&gt;&quot;success&quot;:true&lt;/code&gt;。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;历史 Secret 名 &lt;code&gt;HEXO_DEPLOY_PAT&lt;/code&gt; 可以暂时留着，别删；那是部署产物仓用的令牌，跟清缓存无关。&lt;/p&gt;
-&lt;/blockquote&gt;
 &lt;hr /&gt;
 &lt;h2 id=&quot;jie-duan-2-huan-cun-shou-zhai-an-quan-xiang-ying-tou&quot;&gt;阶段 2：缓存收窄 + 安全响应头&lt;/h2&gt;
 &lt;h3 id=&quot;a-xian-kan-gui-ze-gai-shu&quot;&gt;A. 先看「规则 → 概述」&lt;/h3&gt;
@@ -78,7 +75,7 @@
 &lt;tr&gt;&lt;td&gt;匹配&lt;/td&gt;&lt;td&gt;&lt;strong&gt;自定义筛选表达式&lt;/strong&gt;（不要选「所有传入请求」）&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;字段 / 运算符 / 值&lt;/td&gt;&lt;td&gt;&lt;code&gt;URI 路径&lt;/code&gt; · &lt;code&gt;开头为&lt;/code&gt; · &lt;code&gt;/images/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;浏览器 TTL 等&lt;/td&gt;&lt;td&gt;跟随源站 / 默认即可，不要手填「一天」之类超长边缘 TTL&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;最后&lt;/td&gt;&lt;td&gt;点 &lt;strong&gt;部署&lt;/strong&gt;（不是「另存为草稿」）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;最后&lt;/td&gt;&lt;td&gt;点 &lt;strong&gt;部署&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
 &lt;/tbody&gt;&lt;/table&gt;
 &lt;p&gt;表达式核对：&lt;/p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;(starts_with(http.request.uri.path, &amp;quot;/images/&amp;quot;))&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
