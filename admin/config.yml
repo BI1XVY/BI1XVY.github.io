@@ -47,11 +47,8 @@ collections:
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime }
-      - name: updated
-        label: 更新于
-        widget: datetime
-        required: false
-        hint: "没有更新就留空、不要填成空白日期；空字符串会导致 Zola 构建失败"
+      # 不在 CMS 暴露 updated：清空会写成 updated = ''，直接导致 Zola 构建失败。
+      # 需要「更新于」时在仓库里手写合法日期即可。
       - { name: description, label: 摘要, widget: string, required: false }
       - name: extra
         label: 扩展
@@ -61,10 +58,16 @@ collections:
         fields:
           - name: cover
             label: 列表封面
-            widget: string
+            widget: image
             required: false
-            hint: "首页右侧缩略图，例如 /images/posts/xxx.jpg；不填则与原来一样只显示文字"
-      - { name: draft, label: 草稿, widget: boolean, default: true }
+            media_folder: static/images/posts
+            public_folder: /images/posts
+            hint: "首页右侧缩略图与分享图；不选则列表不显示封面"
+      - name: draft
+        label: 草稿
+        widget: boolean
+        default: true
+        hint: "勾选后正式构建与 RSS 都不会包含本文；已发布文章慎勾"
       - name: taxonomies
         label: 分类与标签
         widget: object
@@ -102,7 +105,7 @@ collections:
             fields:
               - { name: media_data, label: 数据文件, widget: string, default: data/games.toml }
               - { name: media_unit, label: 单位, widget: string, default: 款 }
-          - { name: body, label: 正文, widget: markdown, required: false }
+          # 前台 media-list 不渲染页面正文，故不提供 body 字段
 
       - name: movies
         label: 影视页
@@ -118,7 +121,6 @@ collections:
             fields:
               - { name: media_data, label: 数据文件, widget: string, default: data/movies.toml }
               - { name: media_unit, label: 单位, widget: string, default: 部 }
-          - { name: body, label: 正文, widget: markdown, required: false }
 
   # ── 清单数据（TOML，对应 /games/ /movies/ 卡片）────────────────────────
   - name: media_data
