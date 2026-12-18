@@ -2,13 +2,14 @@
 #
 # Clover · Sveltia CMS
 # 后台：https://clover.ac.cn/admin/ （本地 zola serve 后为 http://127.0.0.1:1111/admin/）
-# 登录：个人站可先用「Sign In with Token」；仓库写权限账号才能保存。
+# 登录：点 GitHub（走 Cloudflare Worker OAuth）；也可用「Sign In with Token」。
 # 远程若仍指向旧 owner，以 GitHub 上实际仓库为准改 repo。
 
 backend:
   name: github
   repo: BI1XVY/clover-blog-source
   branch: main
+  base_url: https://sveltia-cms-auth.dongda886-a3d.workers.dev
 
 site_url: https://clover.ac.cn
 app_title: Clover 后台
