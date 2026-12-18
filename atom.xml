@@ -5,8 +5,172 @@
     <link rel="self" type="application/atom+xml" href="https://clover.ac.cn/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://clover.ac.cn"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-14T17:13:00+08:00</updated>
+    <updated>2026-12-18T16:40:00+08:00</updated>
     <id>https://clover.ac.cn/atom.xml</id>
+    <entry xml:lang="zh">
+        <title>给 Zola 博客收尾：部署清缓存、Cloudflare 规则、CMS 一键登录</title>
+        <published>2026-12-18T16:40:00+08:00</published>
+        <updated>2026-12-18T16:40:00+08:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://clover.ac.cn/posts/cloudflare-zola-ops/"/>
+        <id>https://clover.ac.cn/posts/cloudflare-zola-ops/</id>
+        
+        <content type="html" xml:base="https://clover.ac.cn/posts/cloudflare-zola-ops/">&lt;p&gt;&lt;img src=&quot;/images/posts/cloudflare-zola-ops-cover.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;站点迁到 Zola 之后，能发文、能部署，但还差几块「上线以后才疼」的收尾：Pages 更新了边缘还是旧页、HTML 被缓存得太狠、后台只能粘贴 Token。&lt;/p&gt;
+&lt;p&gt;这几天按 &lt;strong&gt;1 → 2 → 3&lt;/strong&gt; 做完了。下面按 Cloudflare &lt;strong&gt;中文控制台&lt;/strong&gt; 的实际叫法写一遍，方便以后自己查，也给同配置的人当清单。面板里没有中文的字段，才保留英文原名。&lt;/p&gt;
+&lt;h2 id=&quot;bei-jing-yu-mu-biao&quot;&gt;背景与目标&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;源仓：&lt;code&gt;clover-blog-source&lt;/code&gt;（Zola）&lt;/li&gt;
+&lt;li&gt;产物仓：GitHub Pages（&lt;code&gt;clover.ac.cn&lt;/code&gt;）&lt;/li&gt;
+&lt;li&gt;前面套 Cloudflare 橙色云代理&lt;/li&gt;
+&lt;li&gt;后台：Sveltia CMS（&lt;code&gt;/admin/&lt;/code&gt;）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;阶段&lt;/th&gt;&lt;th&gt;要解决什么&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;1&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;部署成功后自动清除 Cloudflare 缓存&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;2&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;只给 &lt;code&gt;/images/&lt;/code&gt; 长缓存；补安全响应头&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;3&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;CMS 点「用 GitHub 登录」，不再依赖个人访问令牌&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;jie-duan-1-bu-shu-hou-zi-dong-qing-huan-cun&quot;&gt;阶段 1：部署后自动清缓存&lt;/h2&gt;
+&lt;h3 id=&quot;wen-ti&quot;&gt;问题&lt;/h3&gt;
+&lt;p&gt;Actions 把新站推到 Pages 了，Cloudflare 边缘仍可能 &lt;code&gt;HIT&lt;/code&gt; 旧 HTML 或旧 404。手动点「清除全部缓存」能救急，但容易忘。&lt;/p&gt;
+&lt;h3 id=&quot;zuo-fa&quot;&gt;做法&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;Cloudflare → 选中站点 → &lt;strong&gt;概述&lt;/strong&gt;，复制右侧 &lt;strong&gt;区域 ID&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;头像 → &lt;strong&gt;我的个人资料&lt;/strong&gt; → &lt;strong&gt;API 令牌&lt;/strong&gt; → &lt;strong&gt;创建令牌&lt;/strong&gt; → &lt;strong&gt;从头开始&lt;/strong&gt;（自定义令牌）
+&lt;ul&gt;
+&lt;li&gt;权限：&lt;code&gt;区域&lt;/code&gt; → &lt;code&gt;缓存清除&lt;/code&gt; → &lt;strong&gt;清除&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;区域资源：包含 → 特定区域 → 你的域名&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;创建后立刻复制令牌（只显示一次）&lt;/li&gt;
+&lt;li&gt;GitHub 源仓 → &lt;strong&gt;Settings&lt;/strong&gt; → &lt;strong&gt;Secrets and variables&lt;/strong&gt; → &lt;strong&gt;Actions&lt;/strong&gt;，新建：
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;CLOUDFLARE_API_TOKEN&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;CLOUDFLARE_ZONE_ID&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;在 &lt;code&gt;.github/workflows/deploy.yml&lt;/code&gt; 的「部署到 GitHub Pages」之后加一步：调用 Cloudflare &lt;code&gt;purge_cache&lt;/code&gt;，要求返回 &lt;code&gt;&quot;success&quot;:true&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;验收：看最新一次 Actions，最后一步 &lt;strong&gt;Purge Cloudflare cache&lt;/strong&gt; 为绿色，日志里有 &lt;code&gt;&quot;success&quot;:true&lt;/code&gt;。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;历史 Secret 名 &lt;code&gt;HEXO_DEPLOY_PAT&lt;/code&gt; 可以暂时留着，别删；那是部署产物仓用的令牌，跟清缓存无关。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;jie-duan-2-huan-cun-shou-zhai-an-quan-xiang-ying-tou&quot;&gt;阶段 2：缓存收窄 + 安全响应头&lt;/h2&gt;
+&lt;h3 id=&quot;a-xian-kan-gui-ze-gai-shu&quot;&gt;A. 先看「规则 → 概述」&lt;/h3&gt;
+&lt;p&gt;左侧 &lt;strong&gt;规则&lt;/strong&gt; → &lt;strong&gt;概述&lt;/strong&gt;，对照现有条目：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;你看到的&lt;/th&gt;&lt;th&gt;该怎么处理&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;请求标头转换规则&lt;/strong&gt; 里有「安全头」&lt;/td&gt;&lt;td&gt;建错类型了，浏览器看不到 → 删掉&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;响应标头转换规则&lt;/strong&gt; 为空&lt;/td&gt;&lt;td&gt;安全头要建在这里&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;缓存规则&lt;/strong&gt; 有「所有传入请求」或「Cache HTML at edge」一类整站规则&lt;/td&gt;&lt;td&gt;删掉或改成草稿；别让 HTML 在边缘长缓存&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;规则状态是草稿&lt;/td&gt;&lt;td&gt;点 &lt;strong&gt;部署&lt;/strong&gt;，否则等于没生效&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;b-huan-cun-zhi-gei-tu-pian-chang-huan-cun&quot;&gt;B. 缓存：只给图片长缓存&lt;/h3&gt;
+&lt;p&gt;路径：&lt;strong&gt;缓存&lt;/strong&gt; → &lt;strong&gt;缓存规则&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;建议只留一条，例如 &lt;code&gt;Long cache for images&lt;/code&gt;：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;字段（中文面板）&lt;/th&gt;&lt;th&gt;填什么&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;规则名称&lt;/td&gt;&lt;td&gt;&lt;code&gt;Long cache for images&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;匹配&lt;/td&gt;&lt;td&gt;&lt;strong&gt;自定义筛选表达式&lt;/strong&gt;（不要选「所有传入请求」）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;字段 / 运算符 / 值&lt;/td&gt;&lt;td&gt;&lt;code&gt;URI 路径&lt;/code&gt; · &lt;code&gt;开头为&lt;/code&gt; · &lt;code&gt;/images/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;浏览器 TTL 等&lt;/td&gt;&lt;td&gt;跟随源站 / 默认即可，不要手填「一天」之类超长边缘 TTL&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;最后&lt;/td&gt;&lt;td&gt;点 &lt;strong&gt;部署&lt;/strong&gt;（不是「另存为草稿」）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;表达式核对：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;(starts_with(http.request.uri.path, &amp;quot;/images/&amp;quot;))&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;改完后：&lt;strong&gt;缓存&lt;/strong&gt; → &lt;strong&gt;配置&lt;/strong&gt; → &lt;strong&gt;清除全部缓存&lt;/strong&gt; 一次，清掉历史脏缓存。&lt;/p&gt;
+&lt;h3 id=&quot;c-an-quan-xiang-ying-tou&quot;&gt;C. 安全响应头&lt;/h3&gt;
+&lt;p&gt;路径：&lt;strong&gt;规则&lt;/strong&gt; → &lt;strong&gt;概述&lt;/strong&gt; → &lt;strong&gt;创建规则&lt;/strong&gt; → 选 &lt;strong&gt;响应标头转换规则&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;务必带「&lt;strong&gt;响应&lt;/strong&gt;」二字。旁边的「请求标头转换规则」长得很像，选错会「保存成功但页面上一个头都没有」。&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;字段&lt;/th&gt;&lt;th&gt;填什么&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;规则名称&lt;/td&gt;&lt;td&gt;&lt;code&gt;Security headers&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;匹配&lt;/td&gt;&lt;td&gt;&lt;strong&gt;所有传入请求&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;操作&lt;/td&gt;&lt;td&gt;每一行都用 &lt;strong&gt;设置静态&lt;/strong&gt;（不要用「添加静态」）&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;三个头：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;标头名称&lt;/th&gt;&lt;th&gt;值&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;X-Content-Type-Options&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;nosniff&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;Referrer-Policy&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;strict-origin-when-cross-origin&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;Permissions-Policy&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;geolocation=(), camera=(), microphone=()&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;点 &lt;strong&gt;部署&lt;/strong&gt;。先不要开 HSTS（&lt;code&gt;Strict-Transport-Security&lt;/code&gt;）：preload 一旦提交，撤起来很麻烦。&lt;/p&gt;
+&lt;p&gt;验收示例（本机可走代理）：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#6F42C1, #B392F0);&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;s&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;D&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt; -&lt;/span&gt;&lt;span style=&quot;color: light-dark(#005CC5, #79B8FF);&quot;&gt;o&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; /dev/null&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;https://clover.ac.cn/?v=1&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;期望能看到上述三个响应头；首页 HTML 更宜出现 &lt;code&gt;cf-cache-status: DYNAMIC&lt;/code&gt;，而不是整站长时间 &lt;code&gt;HIT&lt;/code&gt;。配完 &lt;code&gt;nosniff&lt;/code&gt; 后打开首页看一眼图标/字体是否正常。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;jie-duan-3-cms-yi-jian-github-deng-lu&quot;&gt;阶段 3：CMS 一键 GitHub 登录&lt;/h2&gt;
+&lt;p&gt;Sveltia / Decap 不能在浏览器里放 Client Secret，所以「用 GitHub 登录」需要一个 OAuth 中转。官方方案是 Cloudflare Worker 上的 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/sveltia/sveltia-cms-auth&quot;&gt;sveltia-cms-auth&lt;/a&gt;，配合 &lt;strong&gt;GitHub App&lt;/strong&gt;（只授权装过的仓库，比整站 OAuth 应用更收敛）。&lt;/p&gt;
+&lt;h3 id=&quot;1-bu-shu-worker&quot;&gt;① 部署 Worker&lt;/h3&gt;
+&lt;p&gt;Cloudflare 面板里「粘贴别人仓库 URL → 克隆」经常会报 &lt;strong&gt;无法获取存储库内容&lt;/strong&gt;——官方仓和自己的 Fork 都可能失败，多半是 Cloudflare 侧拉 GitHub 不稳，不是地址写错。&lt;/p&gt;
+&lt;p&gt;更稳的做法：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;先把 &lt;code&gt;sveltia/sveltia-cms-auth&lt;/code&gt; &lt;strong&gt;Fork&lt;/strong&gt; 到自己账号&lt;/li&gt;
+&lt;li&gt;Cloudflare → &lt;strong&gt;Workers 和 Pages&lt;/strong&gt; → &lt;strong&gt;创建&lt;/strong&gt; → &lt;strong&gt;通过 Git 连接仓库&lt;/strong&gt;（连自己的 Fork，不要粘贴 URL）&lt;/li&gt;
+&lt;li&gt;项目名可用 &lt;code&gt;sveltia-cms-auth&lt;/code&gt;；构建命令可空；部署命令保持 &lt;code&gt;npx wrangler deploy&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cloudflare Access 保护&lt;/strong&gt; 关掉（否则会挡登录回调）&lt;/li&gt;
+&lt;li&gt;部署后到 &lt;strong&gt;触发器 / 域名和路由&lt;/strong&gt;：打开 &lt;strong&gt;Worker URL → 生产&lt;/strong&gt; 的开关&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;启用后地址类似：&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;https://sveltia-cms-auth.&amp;lt;你的子域&amp;gt;.workers.dev&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;根路径 &lt;code&gt;/&lt;/code&gt; 访问是 &lt;strong&gt;404 属正常&lt;/strong&gt;（没有首页）。&lt;code&gt;/auth&lt;/code&gt; 返回 200 才说明 Worker 活着。&lt;/p&gt;
+&lt;h3 id=&quot;2-zhu-ce-github-app&quot;&gt;② 注册 GitHub App&lt;/h3&gt;
+&lt;p&gt;打开 GitHub → &lt;strong&gt;Developer settings&lt;/strong&gt; → &lt;strong&gt;GitHub Apps&lt;/strong&gt; → 新建（也可用官方 README 预填链接）。&lt;/p&gt;
+&lt;p&gt;关键两项：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;GitHub App name&lt;/strong&gt;：全局唯一，例如 &lt;code&gt;Sveltia CMS Auth for Clover&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Callback URL&lt;/strong&gt;：&lt;code&gt;https://你的-worker地址/callback&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;其余按预填即可：Webhook &lt;strong&gt;不要启用&lt;/strong&gt;；仓库权限要有 Contents / Pull requests 读写。&lt;/p&gt;
+&lt;p&gt;创建后：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;复制 &lt;strong&gt;Client ID&lt;/strong&gt;（不是 App ID）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Credentials&lt;/strong&gt; → &lt;strong&gt;New secret&lt;/strong&gt;，复制 Client Secret&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Install App&lt;/strong&gt; → 只勾选博客源仓（例如 &lt;code&gt;clover-blog-source&lt;/code&gt;）&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;黄色提示里的 private key，纯 OAuth 登录用不到，可先忽略。&lt;/p&gt;
+&lt;h3 id=&quot;3-worker-huan-jing-bian-liang&quot;&gt;③ Worker 环境变量&lt;/h3&gt;
+&lt;p&gt;Worker → &lt;strong&gt;设置&lt;/strong&gt; → &lt;strong&gt;运行时变量和密钥&lt;/strong&gt; → &lt;strong&gt;添加变量&lt;/strong&gt;（勾选「生产」）：&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;变量名&lt;/th&gt;&lt;th&gt;说明&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;GITHUB_CLIENT_ID&lt;/code&gt;&lt;/td&gt;&lt;td&gt;GitHub App 的 Client ID&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;GITHUB_CLIENT_SECRET&lt;/code&gt;&lt;/td&gt;&lt;td&gt;勾选「密钥」后填入 Secret&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;ALLOWED_DOMAINS&lt;/code&gt;&lt;/td&gt;&lt;td&gt;例如 &lt;code&gt;clover.ac.cn, localhost, cms.netlify.com&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;点 &lt;strong&gt;添加变量并部署&lt;/strong&gt;。面板若提示去改 &lt;code&gt;wrangler.toml&lt;/code&gt;，变量已在控制台生效时可以先忽略。&lt;/p&gt;
+&lt;h3 id=&quot;4-cms-pei-zhi&quot;&gt;④ CMS 配置&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;static/admin/config.yml&lt;/code&gt;：&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);&quot; &gt;&lt;code data-lang=&quot;yaml&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;b&lt;/span&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;ackend&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;  n&lt;/span&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;ame&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; g&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;ithub&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;  r&lt;/span&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;epo&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; 你&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;的用户名/源仓名&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;  b&lt;/span&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;ranch&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; m&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;ain&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;  b&lt;/span&gt;&lt;span style=&quot;color: light-dark(#22863A, #85E89D);&quot;&gt;ase_url&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt; h&lt;/span&gt;&lt;span style=&quot;color: light-dark(#032F62, #9ECBFF);&quot;&gt;ttps://你的-worker地址&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;推送部署后，打开 &lt;code&gt;/admin/&lt;/code&gt; 强刷，点 &lt;strong&gt;用 GitHub 登录&lt;/strong&gt; → 授权 → 进后台。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;cai-keng-bei-wang&quot;&gt;踩坑备忘&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;安全头建在「请求标头」里&lt;/strong&gt;：界面看起来成功，线上一个头都没有；必须用 &lt;strong&gt;响应标头转换规则&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;操作用「添加静态」&lt;/strong&gt;：源站若已有同名头会叠重复值；改用 &lt;strong&gt;设置静态&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;整站 HTML 边缘缓存&lt;/strong&gt;：和「只缓存 &lt;code&gt;/images/&lt;/code&gt;」对着干，部署后页面旧、404 被钉死；删掉那条整站规则并清一次缓存。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Worker 克隆仓库失败&lt;/strong&gt;：换「连接自己的 GitHub Fork」，或空白 Worker 粘贴 &lt;code&gt;src/index.js&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;workers.dev 显示已禁用&lt;/strong&gt;：到触发器里打开 &lt;strong&gt;生产&lt;/strong&gt; 开关，否则「未启用任何 URL」。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;jie-guo&quot;&gt;结果&lt;/h2&gt;
+&lt;p&gt;三件事串起来之后：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;推 &lt;code&gt;main&lt;/code&gt; → Actions 构建部署 → 自动清 Cloudflare 缓存&lt;/li&gt;
+&lt;li&gt;图片可缓存，HTML 不再被整站钉死&lt;/li&gt;
+&lt;li&gt;响应带上基础安全头&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;/admin/&lt;/code&gt; 可以点 GitHub 一键登录&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;个人站到这里已经够用。以后若要再进阶，可以考虑自定义 Worker 域名、评论、站内搜索等，但都不是刚需。&lt;/p&gt;
+&lt;p&gt;（本文记录的是 2026-12 实测流程；Cloudflare / GitHub 面板文案若改版，以当时界面为准。）&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="zh">
         <title>由GPT-6.3 Astra发散重拾健康养生理论</title>
         <published>2026-12-14T17:13:00+08:00</published>

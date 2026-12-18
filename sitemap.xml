@@ -13,6 +13,9 @@
         <loc>https://clover.ac.cn/categories/bo-ke/</loc>
     </url>
     <url>
+        <loc>https://clover.ac.cn/categories/ji-shu/</loc>
+    </url>
+    <url>
         <loc>https://clover.ac.cn/categories/ri-ji/</loc>
     </url>
     <url>
@@ -29,6 +32,10 @@
     </url>
     <url>
         <loc>https://clover.ac.cn/posts/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/posts/cloudflare-zola-ops/</loc>
+        <lastmod>2026-12-18T16:40:00+08:00</lastmod>
     </url>
     <url>
         <loc>https://clover.ac.cn/posts/game-notes/</loc>
@@ -57,6 +64,9 @@
         <loc>https://clover.ac.cn/tags/ai/</loc>
     </url>
     <url>
+        <loc>https://clover.ac.cn/tags/cloudflare/</loc>
+    </url>
+    <url>
         <loc>https://clover.ac.cn/tags/git/</loc>
     </url>
     <url>
@@ -70,5 +80,11 @@
     </url>
     <url>
         <loc>https://clover.ac.cn/tags/vibecoding/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/yun-wei/</loc>
+    </url>
+    <url>
+        <loc>https://clover.ac.cn/tags/zola/</loc>
     </url>
 </urlset>

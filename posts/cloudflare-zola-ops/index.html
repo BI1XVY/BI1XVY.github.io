@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给 Zola 博客收尾：部署清缓存、Cloudflare 规则、CMS 一键登录 · Clover</title>
+  <meta name="description" content="按顺序落地：GitHub Actions 自动清 Cloudflare 缓存、收窄图片缓存与安全响应头、Sveltia CMS 走 Worker + GitHub App 登录。">
+  <link rel="canonical" href="https://clover.ac.cn/posts/cloudflare-zola-ops/">
+
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Clover">
+  <meta property="og:title" content="给 Zola 博客收尾：部署清缓存、Cloudflare 规则、CMS 一键登录">
+  <meta property="og:description" content="记录编程学习、AI 实践与建站笔记">
+  <meta property="og:image" content="https://clover.ac.cn/images/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://clover.ac.cn/images/og-cover.png">
+
+  <link rel="icon" type="image/png" href="/images/clover.png">
+  <link rel="alternate" type="application/atom+xml" title="Clover · Atom" href="/atom.xml">
+
+  
+  <link rel="preconnect" href="https://cdn-font.hyperos.mi.com" crossorigin>
+  <link rel="preconnect" href="https://cdn-file.hyperos.mi.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn-font.hyperos.mi.com/font/css?family=MiSans:400,500,600:Chinese_Simplify,Latin&display=swap">
+
+  
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (t !== "light" && t !== "dark") {
+        t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  
+<meta property="article:published_time" content="2026-12-18">
+
+
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Clover 首页">
+        <img src="/images/clover.png" width="26" height="26" alt="" decoding="async">
+        <span>Clover</span>
+      </a>
+      <div class="header-actions">
+        <nav aria-label="主导航">
+          <ul class="nav-list">
+            <li><a href="/">首页</a></li>
+            <li><a href="/posts/">文章</a></li>
+            <li><a href="/games/">游戏</a></li>
+            <li><a href="/movies/">影视</a></li>
+            
+            <li><a href="/about/">关于</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换明暗模式" title="切换明暗模式">
+          
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 14.3A9 9 0 1 1 9.7 3a7 7 0 0 0 11.3 11.3z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    
+<article class="post">
+  <header class="post-head">
+    <h1>给 Zola 博客收尾：部署清缓存、Cloudflare 规则、CMS 一键登录</h1>
+    
+    <p class="post-meta">
+      <time datetime="2026-12-18">2026-12-18</time>
+      
+      <span>· 约 7 分钟</span>
+    </p>
+    
+    
+    <p class="tags" aria-label="标签">
+      <a href="https://clover.ac.cn/tags/zola/">Zola</a><a href="https://clover.ac.cn/tags/cloudflare/">Cloudflare</a><a href="https://clover.ac.cn/tags/yun-wei/">运维</a><a href="https://clover.ac.cn/tags/sui-bi/">随笔</a>
+    </p>
+    
+  </header>
+
+  <div class="prose">
+    <p><img src="/images/posts/cloudflare-zola-ops-cover.jpg" alt="" /></p>
+<p>站点迁到 Zola 之后，能发文、能部署，但还差几块「上线以后才疼」的收尾：Pages 更新了边缘还是旧页、HTML 被缓存得太狠、后台只能粘贴 Token。</p>
+<p>这几天按 <strong>1 → 2 → 3</strong> 做完了。下面按 Cloudflare <strong>中文控制台</strong> 的实际叫法写一遍，方便以后自己查，也给同配置的人当清单。面板里没有中文的字段，才保留英文原名。</p>
+<h2 id="bei-jing-yu-mu-biao">背景与目标</h2>
+<ul>
+<li>源仓：<code>clover-blog-source</code>（Zola）</li>
+<li>产物仓：GitHub Pages（<code>clover.ac.cn</code>）</li>
+<li>前面套 Cloudflare 橙色云代理</li>
+<li>后台：Sveltia CMS（<code>/admin/</code>）</li>
+</ul>
+<table><thead><tr><th>阶段</th><th>要解决什么</th></tr></thead><tbody>
+<tr><td><strong>1</strong></td><td>部署成功后自动清除 Cloudflare 缓存</td></tr>
+<tr><td><strong>2</strong></td><td>只给 <code>/images/</code> 长缓存；补安全响应头</td></tr>
+<tr><td><strong>3</strong></td><td>CMS 点「用 GitHub 登录」，不再依赖个人访问令牌</td></tr>
+</tbody></table>
+<hr />
+<h2 id="jie-duan-1-bu-shu-hou-zi-dong-qing-huan-cun">阶段 1：部署后自动清缓存</h2>
+<h3 id="wen-ti">问题</h3>
+<p>Actions 把新站推到 Pages 了，Cloudflare 边缘仍可能 <code>HIT</code> 旧 HTML 或旧 404。手动点「清除全部缓存」能救急，但容易忘。</p>
+<h3 id="zuo-fa">做法</h3>
+<ol>
+<li>Cloudflare → 选中站点 → <strong>概述</strong>，复制右侧 <strong>区域 ID</strong></li>
+<li>头像 → <strong>我的个人资料</strong> → <strong>API 令牌</strong> → <strong>创建令牌</strong> → <strong>从头开始</strong>（自定义令牌）
+<ul>
+<li>权限：<code>区域</code> → <code>缓存清除</code> → <strong>清除</strong></li>
+<li>区域资源：包含 → 特定区域 → 你的域名</li>
+</ul>
+</li>
+<li>创建后立刻复制令牌（只显示一次）</li>
+<li>GitHub 源仓 → <strong>Settings</strong> → <strong>Secrets and variables</strong> → <strong>Actions</strong>，新建：
+<ul>
+<li><code>CLOUDFLARE_API_TOKEN</code></li>
+<li><code>CLOUDFLARE_ZONE_ID</code></li>
+</ul>
+</li>
+<li>在 <code>.github/workflows/deploy.yml</code> 的「部署到 GitHub Pages」之后加一步：调用 Cloudflare <code>purge_cache</code>，要求返回 <code>"success":true</code></li>
+</ol>
+<p>验收：看最新一次 Actions，最后一步 <strong>Purge Cloudflare cache</strong> 为绿色，日志里有 <code>"success":true</code>。</p>
+<blockquote>
+<p>历史 Secret 名 <code>HEXO_DEPLOY_PAT</code> 可以暂时留着，别删；那是部署产物仓用的令牌，跟清缓存无关。</p>
+</blockquote>
+<hr />
+<h2 id="jie-duan-2-huan-cun-shou-zhai-an-quan-xiang-ying-tou">阶段 2：缓存收窄 + 安全响应头</h2>
+<h3 id="a-xian-kan-gui-ze-gai-shu">A. 先看「规则 → 概述」</h3>
+<p>左侧 <strong>规则</strong> → <strong>概述</strong>，对照现有条目：</p>
+<table><thead><tr><th>你看到的</th><th>该怎么处理</th></tr></thead><tbody>
+<tr><td><strong>请求标头转换规则</strong> 里有「安全头」</td><td>建错类型了，浏览器看不到 → 删掉</td></tr>
+<tr><td><strong>响应标头转换规则</strong> 为空</td><td>安全头要建在这里</td></tr>
+<tr><td><strong>缓存规则</strong> 有「所有传入请求」或「Cache HTML at edge」一类整站规则</td><td>删掉或改成草稿；别让 HTML 在边缘长缓存</td></tr>
+<tr><td>规则状态是草稿</td><td>点 <strong>部署</strong>，否则等于没生效</td></tr>
+</tbody></table>
+<h3 id="b-huan-cun-zhi-gei-tu-pian-chang-huan-cun">B. 缓存：只给图片长缓存</h3>
+<p>路径：<strong>缓存</strong> → <strong>缓存规则</strong></p>
+<p>建议只留一条，例如 <code>Long cache for images</code>：</p>
+<table><thead><tr><th>字段（中文面板）</th><th>填什么</th></tr></thead><tbody>
+<tr><td>规则名称</td><td><code>Long cache for images</code></td></tr>
+<tr><td>匹配</td><td><strong>自定义筛选表达式</strong>（不要选「所有传入请求」）</td></tr>
+<tr><td>字段 / 运算符 / 值</td><td><code>URI 路径</code> · <code>开头为</code> · <code>/images/</code></td></tr>
+<tr><td>浏览器 TTL 等</td><td>跟随源站 / 默认即可，不要手填「一天」之类超长边缘 TTL</td></tr>
+<tr><td>最后</td><td>点 <strong>部署</strong>（不是「另存为草稿」）</td></tr>
+</tbody></table>
+<p>表达式核对：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="plain"><span class="giallo-l"><span>(starts_with(http.request.uri.path, &quot;/images/&quot;))</span></span></code></pre>
+<p>改完后：<strong>缓存</strong> → <strong>配置</strong> → <strong>清除全部缓存</strong> 一次，清掉历史脏缓存。</p>
+<h3 id="c-an-quan-xiang-ying-tou">C. 安全响应头</h3>
+<p>路径：<strong>规则</strong> → <strong>概述</strong> → <strong>创建规则</strong> → 选 <strong>响应标头转换规则</strong></p>
+<p>务必带「<strong>响应</strong>」二字。旁边的「请求标头转换规则」长得很像，选错会「保存成功但页面上一个头都没有」。</p>
+<table><thead><tr><th>字段</th><th>填什么</th></tr></thead><tbody>
+<tr><td>规则名称</td><td><code>Security headers</code></td></tr>
+<tr><td>匹配</td><td><strong>所有传入请求</strong></td></tr>
+<tr><td>操作</td><td>每一行都用 <strong>设置静态</strong>（不要用「添加静态」）</td></tr>
+</tbody></table>
+<p>三个头：</p>
+<table><thead><tr><th>标头名称</th><th>值</th></tr></thead><tbody>
+<tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td></tr>
+<tr><td><code>Referrer-Policy</code></td><td><code>strict-origin-when-cross-origin</code></td></tr>
+<tr><td><code>Permissions-Policy</code></td><td><code>geolocation=(), camera=(), microphone=()</code></td></tr>
+</tbody></table>
+<p>点 <strong>部署</strong>。先不要开 HSTS（<code>Strict-Transport-Security</code>）：preload 一旦提交，撤起来很麻烦。</p>
+<p>验收示例（本机可走代理）：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="shellscript"><span class="giallo-l"><span style="color: light-dark(#6F42C1, #B392F0);">curl</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">s</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">D</span><span style="color: light-dark(#032F62, #9ECBFF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);"> -</span><span style="color: light-dark(#005CC5, #79B8FF);">o</span><span style="color: light-dark(#032F62, #9ECBFF);"> /dev/null</span><span style="color: light-dark(#032F62, #9ECBFF);"> &quot;</span><span style="color: light-dark(#032F62, #9ECBFF);">https://clover.ac.cn/?v=1</span><span style="color: light-dark(#032F62, #9ECBFF);">&quot;</span></span></code></pre>
+<p>期望能看到上述三个响应头；首页 HTML 更宜出现 <code>cf-cache-status: DYNAMIC</code>，而不是整站长时间 <code>HIT</code>。配完 <code>nosniff</code> 后打开首页看一眼图标/字体是否正常。</p>
+<hr />
+<h2 id="jie-duan-3-cms-yi-jian-github-deng-lu">阶段 3：CMS 一键 GitHub 登录</h2>
+<p>Sveltia / Decap 不能在浏览器里放 Client Secret，所以「用 GitHub 登录」需要一个 OAuth 中转。官方方案是 Cloudflare Worker 上的 <a rel="external" href="https://github.com/sveltia/sveltia-cms-auth">sveltia-cms-auth</a>，配合 <strong>GitHub App</strong>（只授权装过的仓库，比整站 OAuth 应用更收敛）。</p>
+<h3 id="1-bu-shu-worker">① 部署 Worker</h3>
+<p>Cloudflare 面板里「粘贴别人仓库 URL → 克隆」经常会报 <strong>无法获取存储库内容</strong>——官方仓和自己的 Fork 都可能失败，多半是 Cloudflare 侧拉 GitHub 不稳，不是地址写错。</p>
+<p>更稳的做法：</p>
+<ol>
+<li>先把 <code>sveltia/sveltia-cms-auth</code> <strong>Fork</strong> 到自己账号</li>
+<li>Cloudflare → <strong>Workers 和 Pages</strong> → <strong>创建</strong> → <strong>通过 Git 连接仓库</strong>（连自己的 Fork，不要粘贴 URL）</li>
+<li>项目名可用 <code>sveltia-cms-auth</code>；构建命令可空；部署命令保持 <code>npx wrangler deploy</code></li>
+<li><strong>Cloudflare Access 保护</strong> 关掉（否则会挡登录回调）</li>
+<li>部署后到 <strong>触发器 / 域名和路由</strong>：打开 <strong>Worker URL → 生产</strong> 的开关</li>
+</ol>
+<p>启用后地址类似：</p>
+<p><code>https://sveltia-cms-auth.&lt;你的子域&gt;.workers.dev</code></p>
+<p>根路径 <code>/</code> 访问是 <strong>404 属正常</strong>（没有首页）。<code>/auth</code> 返回 200 才说明 Worker 活着。</p>
+<h3 id="2-zhu-ce-github-app">② 注册 GitHub App</h3>
+<p>打开 GitHub → <strong>Developer settings</strong> → <strong>GitHub Apps</strong> → 新建（也可用官方 README 预填链接）。</p>
+<p>关键两项：</p>
+<ul>
+<li><strong>GitHub App name</strong>：全局唯一，例如 <code>Sveltia CMS Auth for Clover</code></li>
+<li><strong>Callback URL</strong>：<code>https://你的-worker地址/callback</code></li>
+</ul>
+<p>其余按预填即可：Webhook <strong>不要启用</strong>；仓库权限要有 Contents / Pull requests 读写。</p>
+<p>创建后：</p>
+<ol>
+<li>复制 <strong>Client ID</strong>（不是 App ID）</li>
+<li><strong>Credentials</strong> → <strong>New secret</strong>，复制 Client Secret</li>
+<li><strong>Install App</strong> → 只勾选博客源仓（例如 <code>clover-blog-source</code>）</li>
+</ol>
+<p>黄色提示里的 private key，纯 OAuth 登录用不到，可先忽略。</p>
+<h3 id="3-worker-huan-jing-bian-liang">③ Worker 环境变量</h3>
+<p>Worker → <strong>设置</strong> → <strong>运行时变量和密钥</strong> → <strong>添加变量</strong>（勾选「生产」）：</p>
+<table><thead><tr><th>变量名</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>GITHUB_CLIENT_ID</code></td><td>GitHub App 的 Client ID</td></tr>
+<tr><td><code>GITHUB_CLIENT_SECRET</code></td><td>勾选「密钥」后填入 Secret</td></tr>
+<tr><td><code>ALLOWED_DOMAINS</code></td><td>例如 <code>clover.ac.cn, localhost, cms.netlify.com</code></td></tr>
+</tbody></table>
+<p>点 <strong>添加变量并部署</strong>。面板若提示去改 <code>wrangler.toml</code>，变量已在控制台生效时可以先忽略。</p>
+<h3 id="4-cms-pei-zhi">④ CMS 配置</h3>
+<p><code>static/admin/config.yml</code>：</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#24292E, #E1E4E8); background-color: light-dark(#FFFFFF, #24292E);" ><code data-lang="yaml"><span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">b</span><span style="color: light-dark(#22863A, #85E89D);">ackend</span><span>:</span></span>
+<span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">  n</span><span style="color: light-dark(#22863A, #85E89D);">ame</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> g</span><span style="color: light-dark(#032F62, #9ECBFF);">ithub</span></span>
+<span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">  r</span><span style="color: light-dark(#22863A, #85E89D);">epo</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> 你</span><span style="color: light-dark(#032F62, #9ECBFF);">的用户名/源仓名</span></span>
+<span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">  b</span><span style="color: light-dark(#22863A, #85E89D);">ranch</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> m</span><span style="color: light-dark(#032F62, #9ECBFF);">ain</span></span>
+<span class="giallo-l"><span style="color: light-dark(#22863A, #85E89D);">  b</span><span style="color: light-dark(#22863A, #85E89D);">ase_url</span><span>:</span><span style="color: light-dark(#032F62, #9ECBFF);"> h</span><span style="color: light-dark(#032F62, #9ECBFF);">ttps://你的-worker地址</span></span></code></pre>
+<p>推送部署后，打开 <code>/admin/</code> 强刷，点 <strong>用 GitHub 登录</strong> → 授权 → 进后台。</p>
+<hr />
+<h2 id="cai-keng-bei-wang">踩坑备忘</h2>
+<ol>
+<li><strong>安全头建在「请求标头」里</strong>：界面看起来成功，线上一个头都没有；必须用 <strong>响应标头转换规则</strong>。</li>
+<li><strong>操作用「添加静态」</strong>：源站若已有同名头会叠重复值；改用 <strong>设置静态</strong>。</li>
+<li><strong>整站 HTML 边缘缓存</strong>：和「只缓存 <code>/images/</code>」对着干，部署后页面旧、404 被钉死；删掉那条整站规则并清一次缓存。</li>
+<li><strong>Worker 克隆仓库失败</strong>：换「连接自己的 GitHub Fork」，或空白 Worker 粘贴 <code>src/index.js</code>。</li>
+<li><strong>workers.dev 显示已禁用</strong>：到触发器里打开 <strong>生产</strong> 开关，否则「未启用任何 URL」。</li>
+</ol>
+<hr />
+<h2 id="jie-guo">结果</h2>
+<p>三件事串起来之后：</p>
+<ul>
+<li>推 <code>main</code> → Actions 构建部署 → 自动清 Cloudflare 缓存</li>
+<li>图片可缓存，HTML 不再被整站钉死</li>
+<li>响应带上基础安全头</li>
+<li><code>/admin/</code> 可以点 GitHub 一键登录</li>
+</ul>
+<p>个人站到这里已经够用。以后若要再进阶，可以考虑自定义 Worker 域名、评论、站内搜索等，但都不是刚需。</p>
+<p>（本文记录的是 2026-12 实测流程；Cloudflare / GitHub 面板文案若改版，以当时界面为准。）</p>
+
+  </div>
+</article>
+
+
+
+<nav class="post-nav" aria-label="文章导航">
+  <a href="/posts/">← 返回文章列表</a>
+</nav>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Clover ·
+        <a href="https://github.com/BI1XVY">GitHub</a> ·
+        <a href="/atom.xml">RSS</a>
+      </p>
+      <p class="muted">本站由 Zola 生成。</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+      });
+    })();
+  </script>
+</body>
+</html>
