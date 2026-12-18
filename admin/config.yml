@@ -53,6 +53,17 @@ collections:
         required: false
         hint: "没有更新就留空、不要填成空白日期；空字符串会导致 Zola 构建失败"
       - { name: description, label: 摘要, widget: string, required: false }
+      - name: extra
+        label: 扩展
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - name: cover
+            label: 列表封面
+            widget: string
+            required: false
+            hint: "首页右侧缩略图，例如 /images/posts/xxx.jpg；不填则与原来一样只显示文字"
       - { name: draft, label: 草稿, widget: boolean, default: true }
       - name: taxonomies
         label: 分类与标签
